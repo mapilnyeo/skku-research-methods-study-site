@@ -1,64 +1,282 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>참가자 코드 배정 연결</title>
-  <script>
-    (function () {
-      var target = "https://script.google.com/a/macros/g.skku.edu/s/AKfycbxGlA1HTOoGzP2ASOrAnI9YG1rEVHgkOgejRxZCCpgcFU6duv3uVv5anmg1vo5zyUOKdg/exec?page=assign";
-      window.location.replace(target);
-    })();
-  </script>
-  <style>
-    body {
-      margin: 0;
-      padding: 24px;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      background: #f7f8fa;
-      color: #191f28;
-      display: flex;
-      min-height: 100vh;
-      box-sizing: border-box;
-      align-items: center;
-      justify-content: center;
-    }
-    .card {
-      width: 100%;
-      max-width: 380px;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 28px 22px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-      text-align: center;
-    }
-    h1 {
-      font-size: 18px;
-      margin: 0 0 10px;
-    }
-    p {
-      font-size: 14px;
-      line-height: 1.55;
-      color: #4e5968;
-      margin: 0 0 20px;
-    }
-    a.btn {
-      display: block;
-      background: #fee500;
-      color: #191919;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 15px;
-      padding: 14px 16px;
-      border-radius: 12px;
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>참가자 코드 배정</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #f7f8fa;
+    color: #191f28;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 8px 0 8px; }
+  .lead { font-size: 14px; line-height: 1.55; color: #4e5968; margin: 0 0 20px; }
+  label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
+  input {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 16px;
+    border: 1px solid #ccd2db;
+    border-radius: 10px;
+    background: #fff;
+    color: #191f28;
+  }
+  input:focus { outline: 2px solid #f2c600; outline-offset: 1px; border-color: #f2c600; }
+  #submit {
+    margin-top: 20px;
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    border: 0;
+    border-radius: 12px;
+    background: #fee500;
+    color: #191919;
+  }
+  #submit:disabled { opacity: .6; }
+  #res { margin-top: 22px; display: none; }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px 16px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .head { font-weight: 700; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 7px 0; }
+  .row span:first-child { color: #4e5968; font-size: 14px; }
+  .row b { font-variant-numeric: tabular-nums; }
+  .sched { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e3e5e8; font-size: 14px; }
+  .sched b { font-size: 15px; }
+  .sched a { display: inline-block; margin-top: 8px; color: #1b64da; word-break: break-all; }
+  hr { border: 0; border-top: 1px solid #e3e5e8; margin: 16px 0 12px; }
+  .next { font-size: 13px; line-height: 1.6; color: #333d4b; }
+  .next img { max-width: 100%; height: auto; border-radius: 10px; margin: 10px 0; }
+  .all {
+    margin-top: 14px;
+    width: 100%;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    border: 1px solid #333;
+    border-radius: 10px;
+    background: #fff;
+    color: #191f28;
+  }
+  .note { display: block; margin-top: 8px; font-size: 12px; color: #6b7684; }
+  .reassign {
+    margin-top: 14px;
+    width: 100%;
+    padding: 12px;
+    font-size: 14px;
+    border: 1px solid #ccd2db;
+    border-radius: 10px;
+    background: #fff;
+    color: #333d4b;
+  }
+  .reassign-box { margin-top: 12px; font-size: 14px; line-height: 1.6; }
+  .reassign-box button { margin: 10px 6px 0 0; padding: 10px 14px; font-size: 14px; border-radius: 9px; border: 1px solid #333; background: #fff; }
+  .err { color: #c0392b; font-size: 14px; line-height: 1.6; }
+  .spin { color: #4e5968; font-size: 14px; }
+  footer { margin-top: 26px; font-size: 12px; color: #8b95a1; text-align: center; line-height: 1.6; }
+</style>
 </head>
 <body>
-  <div class="card">
-    <h1>참가자 코드 배정</h1>
-    <p>잠시 후 코드 배정 화면으로 이동합니다.<br />자동으로 열리지 않으면 아래 버튼을 눌러 주세요.</p>
-    <a class="btn" href="https://script.google.com/a/macros/g.skku.edu/s/AKfycbxGlA1HTOoGzP2ASOrAnI9YG1rEVHgkOgejRxZCCpgcFU6duv3uVv5anmg1vo5zyUOKdg/exec?page=assign">코드 배정 화면 열기</a>
-  </div>
+<div class="wrap">
+  <h1>참가자 코드 배정</h1>
+  <p class="lead">OT에서 한 번만 진행합니다. 성함과 신청 시 적어 주신 전화번호를 입력해 주세요.</p>
+
+  <form id="f" novalidate>
+    <label for="n">성함</label>
+    <input id="n" name="name" autocomplete="name" autocapitalize="off" enterkeyhint="next" />
+    <label for="p">전화번호</label>
+    <input id="p" name="phone" inputmode="tel" autocomplete="tel" placeholder="숫자만 입력" enterkeyhint="go" />
+    <button id="submit" type="submit">코드 배정받기</button>
+  </form>
+
+  <div id="res" role="status" aria-live="polite"></div>
+
+  <footer>계정 정보는 타인에게 공유하지 마세요.</footer>
+</div>
+
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbxGlA1HTOoGzP2ASOrAnI9YG1rEVHgkOgejRxZCCpgcFU6duv3uVv5anmg1vo5zyUOKdg/exec';
+
+  var form = document.getElementById('f');
+  var nameEl = document.getElementById('n');
+  var phoneEl = document.getElementById('p');
+  var btn = document.getElementById('submit');
+  var res = document.getElementById('res');
+  var cur = {};
+  var last = { name: '', phone: '' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function call(api, name, phone) {
+    var url = API + '?api=' + encodeURIComponent(api) +
+      '&name=' + encodeURIComponent(name) +
+      '&phone=' + encodeURIComponent(phone) +
+      '&_=' + Date.now();
+    return fetch(url, { method: 'GET', credentials: 'omit', cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.text();
+      })
+      .then(function (t) {
+        var x = JSON.parse(t);
+        if (!x || typeof x !== 'object') throw new Error('bad json');
+        return x;
+      });
+  }
+
+  function copyText(t, b) {
+    var done = function () {
+      var o = b.textContent;
+      b.textContent = '복사됨';
+      setTimeout(function () { b.textContent = o; }, 1500);
+    };
+    var fb = function () {
+      var a = document.createElement('textarea');
+      a.value = t;
+      a.setAttribute('readonly', '');
+      a.style.position = 'fixed';
+      a.style.top = '0';
+      a.style.left = '0';
+      a.style.opacity = '0';
+      document.body.appendChild(a);
+      a.select();
+      a.setSelectionRange(0, t.length);
+      try { document.execCommand('copy'); done(); } catch (e) { b.textContent = '복사 실패'; }
+      document.body.removeChild(a);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, fb);
+    } else {
+      fb();
+    }
+  }
+
+  function schedHtml(x) {
+    if (!x.sched) {
+      return '<div class="sched">확정된 일정이 아직 없습니다. 연구진에게 문의해 주세요.</div>';
+    }
+    var rounds = x.sched.rounds.map(function (r) { return esc(r); }).join('<br>');
+    var cal = x.sched.cal
+      ? '<br><a href="' + esc(x.sched.cal) + '" target="_blank" rel="noopener">캘린더 파일(.ics) 한 번에 받기 (다운로드 후 열어서 추가)</a>'
+      : '';
+    return '<div class="sched"><b>확정 일정 ' + esc(x.sched.num) + '</b><br>' + rounds + cal + '</div>';
+  }
+
+  function render(x) {
+    cur = { num: x.num, code: x.code, id: x.id, pw: x.pw };
+    cur.all = '참가자 번호: ' + x.num +
+      '\n참가자 코드: ' + x.code +
+      '\n센서브레인 아이디: ' + x.id +
+      '\n센서브레인 비밀번호: ' + x.pw +
+      (x.sched
+        ? '\n\n[확정 일정 ' + x.sched.num + ']\n' +
+          x.sched.rounds.join('\n') +
+          (x.sched.cal ? '\n\n(한 번에 받기, 다운로드 후 열어서 캘린더에 추가) 캘린더 파일(.ics): ' + x.sched.cal : '')
+        : '\n\n확정된 일정이 아직 없습니다. 연구진에게 문의해 주세요.');
+
+    var head = x.reassigned
+      ? '새 코드로 재배정되었습니다. 이전 코드는 사용할 수 없습니다.'
+      : (x.again ? '이미 배정이 완료되었습니다.' : '배정이 완료되었습니다.');
+
+    var html = '<div class="card">' +
+      '<div class="head">' + head + '</div>' +
+      '<div class="row"><span>참가자 번호</span><b>' + esc(x.num) + '</b></div>' +
+      '<div class="row"><span>참가자 코드</span><b>' + esc(x.code) + '</b></div>' +
+      '<div class="row"><span>센서브레인 아이디</span><b>' + esc(x.id) + '</b></div>' +
+      '<div class="row"><span>센서브레인 비밀번호</span><b>' + esc(x.pw) + '</b></div>' +
+      schedHtml(x) +
+      '<hr>' +
+      '<div class="next">다음 단계<br>‘전체 복사하기’를 누른 뒤 카카오톡으로 돌아가 ‘연구진 문의’를 누르고, 채팅창 오른쪽의 ‘상담 연결’ 버튼을 누른 뒤, 복사한 계정 정보를 붙여넣어 보내 주세요.</div>' +
+      '<button class="all" type="button" id="copyall">전체 복사하기</button>' +
+      '<span class="note">해당 카카오톡 채널 대화창에 붙여넣어 주세요.</span>' +
+      (x.again
+        ? '<button class="reassign" type="button" id="rebtn">코드가 안 돼요 · 재배정</button><div class="reassign-box" id="rebox"></div>'
+        : '') +
+      '</div>';
+
+    res.innerHTML = html;
+    res.style.display = 'block';
+
+    var copyBtn = document.getElementById('copyall');
+    if (copyBtn) copyBtn.addEventListener('click', function () { copyText(cur.all, copyBtn); });
+
+    var reBtn = document.getElementById('rebtn');
+    if (reBtn) reBtn.addEventListener('click', function () {
+      reBtn.style.display = 'none';
+      document.getElementById('rebox').innerHTML =
+        '<p>재배정하면 지금 코드는 사용할 수 없게 되고 다른 코드가 배정됩니다. 진행할까요?</p>' +
+        '<button type="button" id="reok">재배정 확정</button><button type="button" id="recancel">취소</button>';
+      document.getElementById('reok').addEventListener('click', doReassign);
+      document.getElementById('recancel').addEventListener('click', function () {
+        document.getElementById('rebox').innerHTML = '';
+        reBtn.style.display = '';
+      });
+    });
+  }
+
+  function showError(msg) {
+    res.innerHTML = '<div class="card"><span class="err">' + esc(msg) + '</span></div>';
+    res.style.display = 'block';
+  }
+
+  function busy(on) {
+    btn.disabled = on;
+    btn.textContent = on ? '처리 중...' : '코드 배정받기';
+  }
+
+  function doReassign() {
+    res.innerHTML = '<div class="card"><span class="spin">재배정 중...</span></div>';
+    call('reassign', last.name, last.phone).then(function (x) {
+      if (!x.ok) { showError(x.msg || '재배정하지 못했습니다. 연구진에게 문의해 주세요.'); return; }
+      x.reassigned = true;
+      render(x);
+    }).catch(function () {
+      showError('일시적 오류입니다. 잠시 후 다시 시도해 주세요.');
+    });
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var name = nameEl.value.trim();
+    var phone = phoneEl.value.trim();
+    if (!name || phone.replace(/[^0-9]/g, '').length < 9) {
+      showError('성함과 전화번호를 모두 입력해 주세요.');
+      return;
+    }
+    last = { name: name, phone: phone };
+    busy(true);
+    res.innerHTML = '<div class="card"><span class="spin">확인 중...</span></div>';
+    res.style.display = 'block';
+
+    call('assign', name, phone).then(function (x) {
+      busy(false);
+      if (!x.ok) { showError(x.msg || '확인하지 못했습니다. 연구진에게 문의해 주세요.'); return; }
+      render(x);
+    }).catch(function () {
+      busy(false);
+      showError('일시적 오류입니다. 잠시 후 다시 시도해 주세요.');
+    });
+  });
+})();
+</script>
 </body>
 </html>

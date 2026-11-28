@@ -120,6 +120,42 @@
   var cur = {};
   var last = { name: '', phone: '' };
 
+  // 가상 더미 모드: 이 전화번호(숫자만)로 조회하면 시트/API를 전혀 건드리지 않고
+  // 프론트엔드에서 만든 가상 배정 결과를 실제와 같은 화면으로 보여준다.
+  var DUMMY_PHONES = { '01000009999': true, '9999': true };
+  var DUMMY_ICS = 'https://mapilnyeo.github.io/skku-research-methods-study-site/downloads/test-9999.ics';
+
+  function digitsOf(s) {
+    return String(s == null ? '' : s).replace(/[^0-9]/g, '');
+  }
+
+  function isDummy(d) {
+    return Object.prototype.hasOwnProperty.call(DUMMY_PHONES, d);
+  }
+
+  function dummyResult() {
+    return {
+      ok: true,
+      dummy: true,
+      num: 'C999',
+      code: 'TEST-9999',
+      id: 'test9999@test.example',
+      pw: 'testpw9999',
+      sched: {
+        num: '99',
+        rounds: [
+          '1회차 11/30(월) 09:00',
+          '2회차 12/1(화) 09:00',
+          '3회차 12/3(목) 09:00',
+          '4회차 12/7(월) 09:00',
+          '5회차 12/8(화) 09:00',
+          '6회차 12/10(목) 09:00'
+        ],
+        cal: DUMMY_ICS
+      }
+    };
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -208,6 +244,9 @@
       '<div class="next">다음 단계<br>‘전체 복사하기’를 누른 뒤 카카오톡으로 돌아가 ‘연구진 문의’를 누르고, 채팅창 오른쪽의 ‘상담 연결’ 버튼을 누른 뒤, 복사한 계정 정보를 붙여넣어 보내 주세요.</div>' +
       '<button class="all" type="button" id="copyall">전체 복사하기</button>' +
       '<span class="note">해당 카카오톡 채널 대화창에 붙여넣어 주세요.</span>' +
+      (x.dummy
+        ? '<span class="note">가상 테스트 데이터입니다. 실제 명단·시트에는 저장되지 않습니다.</span>'
+        : '') +
       (x.again
         ? '<button class="reassign" type="button" id="rebtn">코드가 안 돼요 · 재배정</button><div class="reassign-box" id="rebox"></div>'
         : '') +
@@ -258,7 +297,15 @@
     ev.preventDefault();
     var name = nameEl.value.trim();
     var phone = phoneEl.value.trim();
-    if (!name || phone.replace(/[^0-9]/g, '').length < 9) {
+    var digits = digitsOf(phone);
+    if (isDummy(digits)) {
+      // 가상 더미 모드: fetch 없이 즉시 렌더 (시트 읽기/쓰기 0건)
+      last = { name: name, phone: phone };
+      busy(false);
+      render(dummyResult());
+      return;
+    }
+    if (!name || digits.length < 9) {
       showError('성함과 전화번호를 모두 입력해 주세요.');
       return;
     }
